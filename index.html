@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analisador de Desconto</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">IXC Provedor</p>
+        <h1>Analisador de Desconto</h1>
+      </div>
+      <div class="status-pill" id="fileStatus">
+        <i data-lucide="file-search"></i>
+        <span>Aguardando PDF</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="control-band" aria-label="Controles">
+        <div class="upload-panel" id="dropZone">
+          <input id="pdfInput" type="file" accept="application/pdf,.pdf" />
+          <label for="pdfInput" class="upload-button">
+            <i data-lucide="upload-cloud"></i>
+            <span>Selecionar PDF</span>
+          </label>
+          <div class="upload-meta">
+            <strong id="selectedFile">Nenhum arquivo selecionado</strong>
+            <span id="detectedClient">Relatório de conexões detalhado</span>
+          </div>
+        </div>
+
+        <div class="inputs-grid">
+          <label class="field">
+            <span>Valor mensal</span>
+            <input id="monthlyValue" type="text" inputmode="decimal" value="R$ 0,00" />
+          </label>
+
+          <label class="field">
+            <span>Início</span>
+            <input id="periodStart" type="datetime-local" />
+          </label>
+
+          <label class="field">
+            <span>Fim</span>
+            <input id="periodEnd" type="datetime-local" />
+          </label>
+
+          <div class="field">
+            <span>Base</span>
+            <div class="segmented" role="group" aria-label="Base de cálculo">
+              <button class="segment is-active" type="button" data-reference="month">Mês</button>
+              <button class="segment" type="button" data-reference="period">Período</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Resumo">
+        <article class="metric primary">
+          <span>Desconto estimado</span>
+          <strong id="discountValue">R$ 0,00</strong>
+          <small id="discountHint">Informe o valor mensal</small>
+        </article>
+        <article class="metric">
+          <span>Sem conexão</span>
+          <strong id="downtimeValue">0s</strong>
+          <small id="downtimeHint">0 ocorrências</small>
+        </article>
+        <article class="metric">
+          <span>Disponibilidade</span>
+          <strong id="availabilityValue">0,00%</strong>
+          <small id="connectedValue">Conectado: 0s</small>
+        </article>
+        <article class="metric">
+          <span>Tráfego</span>
+          <strong id="trafficValue">0 B</strong>
+          <small id="trafficHint">Upload: 0 B</small>
+        </article>
+      </section>
+
+      <section class="analysis-band" aria-label="Análise">
+        <div class="timeline-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Linha do tempo</p>
+              <h2>Conexão no período</h2>
+            </div>
+            <button class="icon-button" type="button" id="copySummary" title="Copiar resumo">
+              <i data-lucide="copy"></i>
+              <span>Copiar</span>
+            </button>
+          </div>
+          <div class="timeline" id="timeline" aria-label="Linha do tempo de conexão"></div>
+          <div class="legend">
+            <span><b class="legend-on"></b>Conectado</span>
+            <span><b class="legend-off"></b>Sem conexão</span>
+          </div>
+        </div>
+
+        <div class="findings-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Ocorrências</p>
+              <h2>Intervalos sem conexão</h2>
+            </div>
+          </div>
+          <div class="empty-state" id="emptyGaps">
+            <i data-lucide="check-circle-2"></i>
+            <span>Nenhuma queda detectada no período.</span>
+          </div>
+          <ol class="gap-list" id="gapList"></ol>
+        </div>
+      </section>
+
+      <section class="table-band" aria-label="Sessões">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Sessões</p>
+            <h2>Conexões encontradas</h2>
+          </div>
+          <button class="icon-button" type="button" id="downloadCsv" title="Baixar CSV">
+            <i data-lucide="download"></i>
+            <span>CSV</span>
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Início</th>
+                <th>Fim</th>
+                <th>Duração</th>
+                <th>IP</th>
+                <th>Upload</th>
+                <th>Download</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsBody">
+              <tr>
+                <td colspan="7" class="placeholder">Carregue um PDF para começar.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
